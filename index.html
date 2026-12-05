@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>آرشیو سایه</title>
+<meta name="theme-color" content="#12151c"><meta name="description" content="بازی کارآگاهی تخصصی فارسی برای بزرگسالان"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="آرشیو سایه">
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#23272f;--mut:#6b7380;--acc:#a8700f;--line:#ddd5c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151c;--card:#1b212c;--ink:#e9e4d8;--mut:#9aa3b2;--acc:#e0a73b;--line:#2b3442}}
+:root[data-theme=dark]{--bg:#12151c;--card:#1b212c;--ink:#e9e4d8;--mut:#9aa3b2;--acc:#e0a73b;--line:#2b3442}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Vazirmatn,"Noto Sans Arabic",Tahoma,system-ui,sans-serif}
+#app{max-width:760px;margin:auto;padding:14px}h1{font-size:23px;margin:6px 0}h2{font-size:20px;margin:8px 0}h3{margin:10px 0 4px}
+.card,.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.it{cursor:pointer;margin:6px 0}.it.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.lock{opacity:.55}.row{display:flex;gap:10px;align-items:center}.big{font-size:32px}.mut{color:var(--mut);font-size:14px}
+button{font:inherit;background:var(--acc);color:#14120d;border:0;border-radius:10px;padding:9px 14px;margin:4px 2px;cursor:pointer;min-height:44px;font-weight:700}button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.4}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:4px 0}.tabs button{white-space:nowrap;flex:1}.tabs button:not(.cur){background:transparent;color:var(--ink);border:1px solid var(--line)}
+.msg{background:var(--card);border-right:5px solid var(--acc);padding:10px;border-radius:8px;margin:10px 0}.top{display:flex;justify-content:space-between;align-items:center}.sc{font-weight:700;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.grid button{padding:6px 2px;margin:0;line-height:1.3}
+</style></head><body><div id="app"></div><script>
+const LV=['ردّ نخست','شاهد و سند','مجوز عبور','زنجیره‌ی گواهی','دفتر حساب','ساعت‌های ناهماهنگ','همدست','حسابرسی عمیق','شبکه‌ی ابهام','پرونده‌ی نهایی'],NUM=10;
+const PR=[{n:5},{n:5,li:1},{n:6,li:1,ac:1},{n:6,li:1,ch:1},{f:1,n:6},{n:6,li:1,sk:1},{n:7,li:1,two:1},{f:2,n:7},{n:7,li:1,ac:1,ch:1,sk:1},{n:8,li:1,two:1,ac:1,sk:1}];
+const LH=[['مکان‌ها و ساعت‌ها را با جدول رفت‌وآمد بسنج.','کسی که نزدیک‌تر از زمان لازم دیده شده، نمی‌تواند در صحنه باشد.'],['شهادت را با ثبت‌های فنی مقایسه کن؛ دروغ لزوماً جرم نیست.','دروغ‌هایی که جرم را توضیح نمی‌دهند فقط شبهه‌اند.'],['قاعده‌ی دسترسی چند نفر را بدون نیاز به ردّ کنار می‌زند.','پس از دسترسی، فقط ردّ مکانی بین بقیه فرق می‌گذارد.'],['اگر شاهدِ تأییدکننده خودش تبرئه شده باشد، همراهش هم تبرئه می‌شود.','تناقض بین ادعای «با او بودم» و گفته‌ی خود او را پیدا کن.'],['ستون‌های دفتر و بانک را ردیف‌به‌ردیف مقایسه کن.','هر اختلافی جرم نیست؛ تاریخ و سند اصلاح را بررسی کن.'],['ببین ساعت کدام دستگاه جلوتر بود و زمان‌ها را اصلاح کن.','آلیبیِ ظاهراً محکم ممکن است با تصحیح ساعت فرو بریزد.'],['دو مجرم یعنی دو نقش: هر بی‌گناه باید از هر دو نقش کنار برود.','یک ردّ نزدیک به هر دو صحنه می‌تواند هر دو را حذف کند.'],['اختلاف کم قاعده‌ی مجاز دارد؛ اختلاف بزرگ، سند می‌خواهد.','تاریخ یادداشت را با تاریخ تسویه مقایسه کن.'],['چند سازوکار با هم: دسترسی، ساعت و گواهی دیگران.','هر مظنون را با سازوکار مناسبش حذف کن و ببین چه کسی می‌ماند.'],['ترتیب کار: سازوکارها را حذف‌کنان به کار ببر؛ آخر دو نفر می‌مانند.','ساعت دستگاه و سطح دسترسی را فراموش نکن.']];
+const LES=['<b>امکان‌سنجی مکانی:</b> اگر ردّ تأییدشده‌ای کسی را در مکانی نشان دهد که رسیدن از آن به صحنه از اختلاف زمانی بیشتر طول می‌کشد، آن شخص کنار می‌رود.','<b>منبع و اعتبار:</b> ثبت فنی بر گفته مقدم است. تناقض شهادت و ثبت فنی یعنی دروغ؛ اما دروغ دلیل دارد و فقط وقتی مهم است که به ماجرا وصل باشد.','<b>سازوکار دسترسی:</b> قاعده‌ی عمومی + فهرست سطوح، گروهی از مظنونان را یکجا حذف می‌کند.','<b>زنجیره‌ی گواهی:</b> اعتبار گواهی به اعتبار گواه است؛ اگر گواهِ متقابل تبرئه شده باشد، همراهش هم تبرئه می‌شود.','<b>حسابرسی:</b> دفتر را با بانک ردیف‌به‌ردیف تطبیق بده؛ اختلافِ بدون سند را از اختلافِ سنددار جدا کن.','<b>اصلاح خطای ابزار:</b> ساعت جلو یعنی زمان واقعی = زمان ثبت‌شده − اختلاف. آلیبی‌ها را بعد از اصلاح بسنج.','<b>چندمجرمی:</b> هر کس باید از همه‌ی نقش‌ها حذف شود تا بی‌گناه بماند؛ بازمانده‌ها همدستان‌اند.','<b>حدّ مجاز و تاریخ‌گذاری:</b> اختلاف زیر حدّ مجاز بی‌اهمیت است؛ سند اصلاح باید پیش از تسویه تاریخ خورده باشد وگرنه «پس‌دستی» است.','<b>ترکیب سازوکارها:</b> یک پرونده می‌تواند چند ابزار را با هم بخواهد؛ برای هر مظنون ابزار حذف‌کننده‌اش را پیدا کن.','<b>جمع‌بندی نهایی:</b> همه‌ی ابزارها را کنار هم بگذار و پیش از اتهام، پرونده‌ی ارسالی را طوری ببند که هر بی‌گناه یک دلیل مستند داشته باشد.'];
+const BI=[['تأییدگرایی',(a,b)=>`گزارش همکار: «فقط سرنخ‌هایی را ثبت کردم که ظن اولیه‌ام به ${a} را تأیید می‌کردند.»`],['لنگر‌انداختن',(a)=>`گزارش همکار: «از همان ساعت اول به ${a} مشکوک شدم و همه‌ی مدارک بعدی را حول همان ظن تفسیر کردم.»`],['مغالطه‌ی نرخ پایه',(a)=>`گزارش همکار: «${a} سابقه‌ی خطا دارد؛ پس با احتمال زیاد مقصر است، حتی اگر در این صنف بیشتر کارکنان بی‌سابقه‌اند.»`],['سوگیری پس‌نگری',(a)=>`گزارش همکار: «حالا که ماجرا روشن شد، از همان اول معلوم بود که ${a} مقصر نیست.»`],['مغالطه‌ی دادستان',(a)=>`گزارش همکار: «احتمال تطابق تصادفی این ردّ ۱٪ است؛ پس با ۹۹٪ احتمال ${a} مقصر است.»`],['توسل به مرجع',(a)=>`گزارش همکار: «مدیر ارشد گفته ${a} بی‌گناه است؛ پس نیازی به بررسی مدارک نیست.»`],['همبستگی به‌جای علیت',(a)=>`گزارش همکار: «هر بار ${a} در ساختمان بوده حادثه‌ای رخ داده؛ پس او علت حوادث است.»`],['مغالطه‌ی دوراهی',(a,b)=>`گزارش همکار: «یا ${a} مقصر است یا ${b}؛ چون ${b} آلیبی دارد، پس ${a} مقصر است.»`]];
+const SRC=[{n:'کارت‌خوان',f:(a,p)=>`کارت ${a} در ${p} زده شد`},{n:'دوربین',f:(a,p)=>`دوربین ${a} را در ${p} نشان می‌دهد`},{n:'سیگنال گوشی',f:(a,p)=>`گوشی ${a} به دکل ${p} متصل بود`}];
+const SET=[['بانک ملی شعبه‌ی مرکزی','🏦','سرسرا|صندوق‌خانه|اتاق مدیریت|اتاق سرور|پارکینگ','سند وثیقه از گاوصندوق برداشته شد','صندوق‌دار|مدیر شعبه|حسابرس|کارشناس فناوری|نگهبان|مشاور اعتباری|منشی|مسئول انبار'],
+['شرکت داروسازی ایران‌ژن','💊','آزمایشگاه|سردخانه|دفتر تحقیقات|لابی|انبار','نمونه‌ی ثبت‌نشده‌ی واکسن از سردخانه خارج شد','زیست‌شناس|مدیر کیفیت|تکنسین|مشاور حقوقی|نگهبان|مسئول خرید|مترجم|پژوهشگر ارشد'],
+['خبرگزاری پیام','📰','اتاق خبر|آرشیو|استودیو|پشت‌بام|کافه','پرونده‌ی افشاگرانه از آرشیو کپی شد','سردبیر|خبرنگار|تصویربردار|مسئول آرشیو|نگهبان|گوینده|گرافیست|کارشناس فنی'],
+['هتل بین‌المللی آریا','🏨','لابی|گاوصندوق مرکزی|دفتر امنیت|آشپزخانه|پارکینگ','امانت‌های یک مهمان از گاوصندوق ناپدید شد','مدیر هتل|متصدی پذیرش|رئیس امنیت|سرآشپز|نظافتچی|باربر|حسابدار|مهماندار'],
+['فرودگاه بین‌المللی','✈️','ترمینال|انبار بار|برج مراقبت|گمرک|پارکینگ','محموله‌ای بدون بازرسی از انبار خارج شد','افسر گمرک|مسئول بار|کنترلر|نگهبان|راننده|ناظر|حسابدار|مهندس'],
+['دانشگاه صنعتی','🎓','کتابخانه|اتاق سرور|دفتر پژوهش|آزمایشگاه|سالن همایش','داده‌های خام یک پژوهش از سرور پاک شد','استاد|دانشجوی دکتری|مدیر فناوری|کتابدار|نگهبان|دستیار|مسئول آزمایشگاه|معاون'],
+['نیروگاه شمال','⚡','اتاق کنترل|پست برق|دفتر|کارگاه|دروازه','کلید حفاظتی پست برق دست‌کاری شد','اپراتور|مهندس ارشد|تکنسین|مدیر ایمنی|نگهبان|پیمانکار|حسابدار|ناظر'],
+['موزه‌ی ملی','🏛️','تالار اصلی|مخزن|دفتر|ورودی|بام','اثر ثبت‌شده از مخزن جابه‌جا شد','متصدی|مرمت‌گر|نگهبان|مدیر|راهنما|پژوهشگر|فروشنده|مسئول بیمه'],
+['شرکت فناوری نوین','💻','اتاق سرور|طبقه‌ی توسعه|اتاق جلسه|لابی|پارکینگ','مخزن کد منبع کپی شد','مدیر فنی|توسعه‌دهنده|مدیر امنیت|منابع انسانی|نگهبان|طراح|تحلیل‌گر|مدیرعامل'],
+['کشتی تفریحی مروارید','🚢','عرشه|انبار|کابین ناخدا|موتورخانه|سالن','جواهرات مسافر از انبار ناپدید شد','ناخدا|مهماندار|مهندس موتور|آشپز|ملوان|پزشک|مسئول بار|مسافر ویژه']].map(a=>({o:a[0],em:a[1],P:a[2].split('|'),c:a[3],R:a[4].split('|')}));
+const NM=['آرش','بهار','پگاه','تینا','جلال','حامد','دانیال','رها','زهرا','سعید','شایان','فرزاد','کیان','لیلا','مهسا','نیما','هادی','یاسمن'],EM=['🧑','👩','👨','👧','🧔','👩‍🦰','🧑‍💼','👨‍🔧'];
+const BR=['یک مصاحبه‌ی شغلی پنهانی','دیداری خصوصی که نمی‌خواست فاش شود','ترس از سرزنش'];
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),fm=m=>fa(String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const same=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
+function mkCase(c){const{r,nm,ro,s,E,T,K,cs,X,L,i}=c,sh=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=r()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+const pe=sh(E.map((_,k)=>k)),pt=sh(T.map((_,k)=>k)),mp={};pe.forEach((q,j)=>mp['E'+q]='E'+j);pt.forEach((q,j)=>mp['T'+q]='T'+j);K.forEach(k=>{k.p=k.p.map(q=>q.map(y=>mp[y]));k.cl=k.cl||[];k.ct=k.ct||[]});
+const bi=BI[(L*3+i)%8],ot=nm.filter((_,j)=>!cs.includes(j)),bo=sh([bi[0],...sh(BI.filter(x=>x!=bi)).slice(0,3).map(x=>x[0])]);
+return{lv:LV[L],em:s.em,name:`پرونده ${fa(i+1)}: ${s.o}`,intro:c.intro,S:nm.map((x,k)=>({n:x,r:ro[k],e:EM[k],b:`${ro[k]} در ${s.o}.`,x:X[k]})),E:pe.map(k=>E[k]),T:pt.map(k=>T[k]),K,cul:cs,
+H:[LH[L][0],LH[L][1],'کدام مظنون هیچ سندی ندارد که او را کنار بزند؟'],B:{q:bi[1](ot[0],ot[1]||ot[0])+' — این استدلال کدام خطاست؟',o:bo,a:bo.indexOf(bi[0]),x:'کارآگاه خوب مدارک را بدون ظن از پیش می‌سنجد و به‌دنبال مدرک ردکننده هم می‌گردد.'},
+why:K.filter(k=>k.cl.length||k.ct.length).slice(0,4).map(k=>k.x).join(' ')}}
+function genT(L,i,P){const s=SET[rng(L*131+i*17+3)()*10|0];
+for(let at=0;at<600;at++){const r=rng(L*7919+i*10007+at*31+5),pk=a=>a[r()*a.length|0],rn=(a,b)=>a+(r()*(b-a+1)|0),sh=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=r()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+const n=P.n,nm=sh(NM).slice(0,n),ro=sh(s.R).slice(0,n),pl=sh(s.P),co=pl.map(()=>[rn(0,30),rn(0,30)]),D=(p,q)=>p==q?0:Math.max(6,Math.abs(co[p][0]-co[q][0])+Math.abs(co[p][1]-co[q][1])),X=0,Y=1,Tc=1200+rn(0,90),gap=rn(8,14),Tb=Tc-gap,ids=[...Array(n).keys()],cs=sh(ids).slice(0,P.two?2:1),cu=cs[0],cb=cs[1],inn=sh(ids.filter(j=>!cs.includes(j)));
+const sk=P.sk?rn(5,9):0,sks=rn(0,2),rt=x=>x.src==sks?x.t+sk:x.t,rec=[],add=(w,q,t,src)=>rec.push({w,q,t,src:src==null?rn(0,2):src}),lv=ids.map(()=>rn(1,4)),pq=()=>2+(r()*3|0);
+if(P.ac)cs.forEach(c=>lv[c]=rn(3,4));
+const aO=P.ac?inn.slice(0,2):[];aO.forEach(j=>lv[j]=rn(1,2));const[cI,cW,cV]=P.ch?inn.filter(j=>!aO.includes(j)):[-1,-1,-1],qO={};
+const np=q=>Math.min(D(q,X),P.two?D(q,Y):99);
+inn.forEach(j=>{if(j==cI)return;const q=pq(),m=np(q),nr=aO.includes(j)?rn(0,1):rn(1,2);qO[j]=q;for(let z=0;z<nr;z++){let d;if(aO.includes(j)||(z>0&&r()<.5))d=(r()<.5?1:-1)*(m+rn(1,8));else d=P.two?-(gap>>1)+rn(-2,2):rn(1-m,m-1);add(j,q,Tc+d)}});
+const cr=(c,pp,T0)=>{const q=pq(),k=rn(1,2);qO[c]=q;for(let z=0;z<k;z++){const f=z==0&&sk,e=f?rn(1,sk-1):rn(1,8);add(c,q,T0-(D(q,pp)+e),f?sks:null)}};cr(cu,X,Tc);if(P.two)cr(cb,Y,Tb);
+const naive=(x,T0,pp,o)=>Math.abs((o.sk?x.t:rt(x))-T0)<D(x.q,pp);
+const exr=(j,o)=>{if(o.ac&&lv[j]<3)return'acc';const rs=rec.filter(x=>x.w==j),a=rs.find(x=>naive(x,Tc,X,o));if(!a)return null;if(!P.two)return[a];const b=rs.find(x=>naive(x,Tb,Y,o));return b?[a,b]:null};
+const pos=o=>ids.filter(j=>!exr(j,o)&&!(P.ch&&o.ch&&j==cI&&Array.isArray(exr(cW,{...o,ac:0}))));
+const fu={ac:!!P.ac,ch:!!P.ch,sk:true};
+if(!same(pos(fu),cs)||(P.ac&&same(pos({...fu,ac:0}),cs))||(P.ch&&same(pos({...fu,ch:0}),cs))||(P.sk&&same(pos({...fu,sk:false}),cs)))continue;
+const E=[],T=[],K=[],Xs=nm.map(()=>'هیچ سندی علیه او نیست.'),e=(a,b)=>(E.push([a,b]),'E'+(E.length-1)),t=(u,x)=>(T.push([nm[u],x]),'T'+(T.length-1));
+e('رویداد',`ساعت ${fm(Tc)} هشدار ${pl[X]} فعال شد؛ ${s.c}.`+(P.two?` ساعت ${fm(Tb)} سامانه‌ی هشدار ${pl[Y]} خاموش شده بود.`:''));
+const tab=[];for(let p=0;p<5;p++)for(let q=p+1;q<5;q++)tab.push(`${pl[p]}–${pl[q]}: ${fa(D(p,q))}`);
+const TAB=e('جدول رفت‌وآمد (دقیقه)',tab.join('، ')+'.'),SK=sk?e('خطای ساعت',`ساعت سامانه‌ی «${SRC[sks].n}» ${fa(sk)} دقیقه جلوتر از ساعت واقعی بود.`):null;
+const rid=rec.map(x=>e('ثبت '+SRC[x.src].n,SRC[x.src].f(nm[x.w],pl[x.q])+` — ساعت ثبت‌شده: ${fm(rt(x))}.`));
+let RU,RO;if(P.ac){RU=e('قاعده‌ی دسترسی',`ورود به ${pl[X]}${P.two?' و '+pl[Y]:''} فقط برای سطح دسترسی ۳ و بالاتر ممکن است.`);RO=e('فهرست سطح دسترسی',nm.map((x,j)=>`${x}: ${fa(lv[j])}`).join('، ')+'.')}
+[['سوابق',`${nm[pk(inn)]} چند ماه پیش با مدیریت اختلاف داشت (فقط انگیزه است، نه مدرک).`],['تعمیرات',`هفته‌ی قبل بخشی از ${pl[pk([2,3,4])]} در حال تعمیر بود.`]].slice(0,P.n>6?2:1).forEach(x=>e(x[0],x[1]));
+const lair=P.li?inn.filter(j=>j!=cI&&j!=cW&&j!=cV&&rec.some(x=>x.w==j)&&!aO.includes(j)).slice(0,2):[];
+const T1={};ids.forEach(j=>{const q=qO[j]??pq();
+if(j==cI)T1[j]=t(j,`ساعت ${fm(Tc)} با ${nm[cW]} بودم.`);else if(j==cW)T1[j]=t(j,`ساعت ${fm(Tc)} با ${nm[cI]} بودم.`);
+else if(cs.includes(j)){if(P.ch&&j==cu){T1[j]=t(j,`ساعت ${fm(Tc)} با ${nm[cV]} بودم.`)}else{let z;do z=2+(r()*3|0);while(z==qO[j]);T1[j]=t(j,`تمام آن شب در ${pl[z]} بودم.`)}}
+else if(j==cV)T1[j]=t(j,'آن ساعت تنها بودم و کسی با من نبود.');
+else if(lair.includes(j)){let z;do z=2+(r()*3|0);while(z==q);T1[j]=t(j,`تمام آن شب در ${pl[z]} بودم.`)}
+else T1[j]=t(j,`آن شب بیشتر وقت در ${pl[q]} بودم.`)});
+const first=j=>rid[rec.findIndex(x=>x.w==j)];
+cs.forEach(c=>{if(P.ch&&c==cu)K.push({x:`${nm[c]} مدعی بود با ${nm[cV]} بوده، اما ${nm[cV]} این را رد کرد.`,p:[[T1[c],T1[cV]]],ct:[c]});else K.push({x:`${nm[c]} ادعا کرد تمام شب جای دیگری بوده، اما ثبت فنی او را جای دیگری نشان می‌دهد.`,p:[[T1[c],first(c)]],ct:[c]})});
+lair.forEach(j=>{K.push({x:`ادعای ${nm[j]} با ثبت فنی نمی‌خواند، اما به‌خاطر ${BR[j%3]} بود؛ ربطی به ماجرا ندارد.`,p:[[T1[j],first(j)]]});Xs[j]=`دروغ گفت به‌خاطر ${BR[j%3]}؛ ردّ او را از صحنه کنار می‌زند.`});
+const pf=(arr,o)=>{const ids=[...new Set(arr.map(x=>rid[rec.indexOf(x)]))];ids.push(TAB);const need=sk&&arr.some((x,k)=>!naive(x,k?Tb:Tc,k?Y:X,{sk:false}));if(need)ids.push(SK);return ids},tx=x=>{const d=Math.abs(x.t-Tc);return`${fm(x.t)}`};
+inn.forEach(j=>{const x=exr(j,fu);if(Array.isArray(x)){K.push({x:`${nm[j]} ساعت ${fm(x[0].t)} (زمان واقعی) در ${pl[x[0].q]} بوده؛ تا ${pl[X]} ${fa(D(x[0].q,X))} دقیقه راه است، اما فقط ${fa(Math.abs(x[0].t-Tc))} دقیقه با رویداد فاصله داشت${P.two?' (و برای صحنه‌ی دوم هم همین‌طور)':''}.`,p:[pf(x)],cl:[j]});Xs[j]='ردّ فنی او را از صحنه کنار می‌زند.'}});
+if(P.ac){const lo=inn.filter(j=>lv[j]<3);K.push({x:`سطح دسترسی ${lo.map(j=>nm[j]).join(' و ')} کمتر از ۳ است؛ ورود برایشان ممکن نبود.`,p:[[RU,RO]],cl:lo});lo.forEach(j=>{if(Xs[j][0]=='ه')Xs[j]='سطح دسترسی او اجازه‌ی ورود نمی‌داد.'})}
+if(P.ch){K.push({x:`${nm[cI]} با ${nm[cW]} بوده و ${nm[cW]} خودش با ردّ فنی تبرئه شده؛ پس ${nm[cI]} هم تبرئه است.`,p:[[T1[cI],T1[cW],...pf(exr(cW,{...fu,ac:0}))]],cl:[cI]});Xs[cI]='همراهش با ردّ فنی تبرئه شد.'}
+cs.forEach(c=>Xs[c]=`${nm[c]} هیچ مانعی برای حضور در صحنه نداشت و ادعایش با ثبت فنی نمی‌خواند.`);
+const intro=`${s.o}: ساعت ${fm(Tc)} ${s.c}. ${fa(n)} نفر مظنون‌اند${P.two?' و این بار دو نفر دست‌اندرکارند':''}.`;
+return mkCase({r,nm,ro,s,E,T,K,cs,X:Xs,L,i,intro})}return null}
+function genF(L,i,P){const s=SET[rng(L*131+i*17+3)()*10|0];const r=rng(L*7919+i*10007+9),rn=(a,b)=>a+(r()*(b-a+1)|0),sh=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=r()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+const n=P.n,nm=sh(NM).slice(0,n),ro=sh(s.R).slice(0,n),ids=sh([...Array(n).keys()]),cu=ids[0],dv=ids[1],dt=ids[2],m=n+2,ap=[...Array(m).keys()].map(k=>ids[k%n]),ln=q=>ap.indexOf(q);
+const ds=rn(10,25),am=ap.map(()=>rn(8,95)*50),bk=[...am],mem={},adv=P.f==2;
+const dl=k=>Math.round(am[k]*rn(6,15)/100/10)*10;bk[ln(cu)]+=dl(ln(cu));bk[ln(dv)]+=dl(ln(dv));if(adv)bk[ln(dt)]+=Math.round(am[ln(dt)]*.006);
+const E=[],T=[],K=[],X=nm.map(()=>'خط‌هایش با بانک می‌خواند.'),e=(a,b)=>(E.push([a,b]),'E'+(E.length-1)),t=(u,x)=>(T.push([nm[u],x]),'T'+(T.length-1));
+const LD=e('دفتر حساب',ap.map((q,k)=>`ردیف ${fa(k+1)}: ${fa(am[k])} (تأیید: ${nm[q]})`).join('؛ ')+' — مبالغ به میلیون تومان.'),BN=e(`صورت‌حساب بانک (تسویه ${fa(ds)} آذر)`,bk.map((b,k)=>`ردیف ${fa(k+1)}: ${fa(b)}`).join('؛ ')+'.');
+const RL=adv?e('سیاست حسابرسی','اختلاف تا ۱٪ مبلغ ردیف مجاز و بدون نیاز به سند است.'):null;
+const mv=e('یادداشت تعدیل',`ردیف ${fa(ln(dv)+1)}، امضای ${nm[dv]}، تاریخ ${fa(ds-rn(1,4))} آذر: «اصلاح بابت کارمزد مصوب».`);let mb=null;
+if(adv)mb=e('یادداشت تعدیل',`ردیف ${fa(ln(cu)+1)}، امضای ${nm[cu]}، تاریخ ${fa(ds+rn(1,4))} آذر: «اصلاح بابت کارمزد مصوب».`);
+e('نکته',`مبالغ ردیف‌ها به‌صورت جداگانه تأیید و پرداخت می‌شوند.`);
+ids.forEach(j=>{if(j==cu)T[0]&&0;});const tt={};ids.forEach(j=>tt[j]=t(j,j==cu?`ردیف ${fa(ln(cu)+1)} که تأیید کردم دقیقاً با مبلغ بانک یکی است.`:`ردیف‌هایی که تأیید کردم با اسناد خوانا بود.`));
+const clr=ids.filter(j=>j!=cu&&j!=dv);K.push({x:`ردیف‌های ${fa(ln(cu)+1)} و ${fa(ln(dv)+1)} فراتر از حد مجاز با بانک اختلاف دارند؛ بقیه‌ی تأییدکنندگان یکسان‌اند${adv?' یا در حد ۱٪‌اند':''}.`,p:[adv?[LD,BN,RL]:[LD,BN]],cl:clr});
+K.push({x:`یادداشت ${nm[dv]} پیش از تسویه تاریخ خورده؛ اختلاف ردیفش سنددار است.`,p:[[mv,BN]],cl:[dv]});
+if(adv)K.push({x:`یادداشت ${nm[cu]} پس از تسویه تاریخ خورده؛ پس‌دستی است.`,p:[[mb,BN]],ct:[cu]});
+K.push({x:`${nm[cu]} گفت مبلغ ردیفش با بانک یکی است، اما دفتر و بانک اختلاف دارند.`,p:[[tt[cu],LD,BN]],ct:[cu]});
+X[cu]=`ردیف او اختلاف بدون سند معتبر دارد.`;X[dv]='اختلاف ردیفش با یادداشت پیش از تسویه توضیح داده می‌شود.';if(adv)X[dt]='اختلاف ردیفش در حد مجاز ۱٪ است.';
+return mkCase({r,nm,ro,s,E,T,K,cs:[cu],X,L,i,intro:`${s.o}: در حسابرسی ماه، مبلغی بیش از حد مجاز بدون سند پرداخت شده است. ${fa(n)} نفر تأییدکننده مظنون‌اند.`})}
+const C=[];for(let L=0;L<10;L++)for(let i=0;i<NUM;i++){const P=PR[L],c=(P.f?genF:genT)(L,i,P);if(!c)console.warn('fail',L,i);c.id=L*NUM+i;c.m=1+L*.35;c.lv=LV[L];C.push(c)}
+const app=document.getElementById('app');let P={},cur=null,G={},dp=null;try{P=JSON.parse(localStorage.getItem('sa')||'{}')}catch(e){}
+const sv=()=>{try{localStorage.setItem('sa',JSON.stringify(P))}catch(e){}},RK=['کارآموز','بازپرس','کارآگاه','کارآگاه ارشد','تحلیل‌گر ویژه','استاد سایه'],rank=t=>RK[[0,600,2000,5000,10000,18000].filter(x=>t>=x).length-1];
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),stand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(cur==null)home()});addEventListener('appinstalled',()=>{dp=null;if(cur==null)home()});
+function inst(){if(!dp)return;dp.prompt();dp.userChoice.finally(()=>{dp=null;home()})}
+function home(){cur=null;const t=Object.values(P).reduce((a,b)=>a+b.s,0),sc=L=>C.slice(L*NUM,L*NUM+NUM).filter(c=>P[c.id]).length;
+app.innerHTML=`<div class=top><h1>🕵️‍♂️ آرشیو سایه</h1>${dp?'<button onclick="inst()">📲 نصب بازی</button>':''}</div><p class=mut>رتبه: <b>${rank(t)}</b> · امتیاز کل: <b>${fa(t)}</b></p>${ios&&!stand()?'<div class=msg>📲 برای نصب روی آیفون: در Safari دکمه‌ی Share ← «Add to Home Screen».</div>':''}`+LV.map((l,L)=>{const o=L==0||sc(L-1)>=3;return `<div class="card ${o?'':'lock'}"><b>سطح ${fa(L+1)} — ${l}</b> <span class=mut>(${fa(sc(L))}/${fa(NUM)})</span>`+(o?`<p class=mut>${LES[L].replace(/<[^>]+>/g,'').slice(0,70)}…</p><div class=grid>${C.slice(L*NUM,L*NUM+NUM).map(c=>`<button class="${P[c.id]?'ghost':''}" onclick="start(${c.id})">${fa(c.id%NUM+1)}${P[c.id]?'<br>'+'⭐'.repeat(P[c.id].st):''}</button>`).join('')}</div>`:'<div class=mut>🔒 با حل ۳ پرونده‌ی سطح قبل باز می‌شود</div>')+'</div>'}).join('')}
+function start(i){cur=i;G={rev:[],sel:[],found:[],sc:100,h:0,w:0,hs:[],ac:[],st:{},tab:0,msg:'',step:0,bs:[]};scrollTo(0,0);draw()}
+const tabs=['🔎 مدارک','🔗 سرنخ‌ها','👤 مظنونان','🎓 مربی'];
+function draw(){const c=C[cur];if(G.step)return fin();let b='';const it=(id,h)=>`<div class="it ${G.sel.includes(id)?'on':''}" onclick="pick('${id}')">${h}</div>`;
+if(G.tab==0)b=`<button class=ghost onclick="revAll()">بازکردن همه‌ی مدارک</button>`+c.E.map((e,i)=>`<div class=it onclick="rev(${i})"><b>${e[0]}</b><div>${G.rev.includes(i)?e[1]:'<span class=mut>برای بررسی لمس کن…</span>'}</div></div>`).join('');
+if(G.tab==1)b='<p class=mut>تا ۵ مورد (بیانیه یا مدرک بازشده) را انتخاب کن که با هم نتیجه می‌دهند: تناقض، حذف مظنون یا ادعای غیرممکن.</p><h3>بیانیه‌ها</h3>'+c.T.map((x,i)=>it('T'+i,`<b>${x[0]}:</b> «${x[1]}»`)).join('')+(G.rev.length?'<h3>مدارک بازشده</h3>':'')+G.rev.map(i=>it('E'+i,`<b>${c.E[i][0]}:</b> ${c.E[i][1]}`)).join('')+`<button ${G.sel.length<2?'disabled':''} onclick="chk()">ثبت یافته (${fa(G.sel.length)} مورد)</button><h3>یافته‌ها: ${fa(G.found.length)}/${fa(c.K.length)}</h3>`+G.found.map(k=>`<div class=it>✅ ${c.K[k].x}</div>`).join('');
+if(G.tab==2)b=c.S.map((s,j)=>`<div class=card><div class=row><span class=big>${s.e}</span><div><b>${s.n}</b> — ${s.r}<div class=mut>${s.b}</div></div></div><button class=ghost onclick="tg(${j})">${['⚪ نامعلوم','🔴 مشکوک','🟢 تبرئه'][G.st[j]||0]}</button><button class="${G.ac.includes(j)?'':'ghost'}" onclick="ac(${j})">${G.ac.includes(j)?'✔ متهم':'متهم کن'}</button></div>`).join('')+`<button ${G.ac.length!=c.cul.length?'disabled':''} onclick="subm()">ثبت اتهام (${fa(c.cul.length)} نفر)</button>`;
+if(G.tab==3)b=`<div class=card>${LES[Math.floor(c.id/NUM)]}</div>`+[0,1,2].map(i=>G.hs.includes(i)?`<div class=msg>💡 ${c.H[i]}</div>`:`<button class=ghost onclick="hint(${i})">راهنمایی ${fa(i+1)} (−۱۵)</button>`).join('')+'<h3>سوگیری‌های شناختی</h3><p class=mut>'+BI.map(x=>x[0]).join(' · ')+'</p>';
+app.innerHTML=`<div class=top><button class=ghost onclick="home()">→ خانه</button><span class=sc>امتیاز: ${fa(G.sc)}</span></div><h2>${c.em} ${c.name} <span class=mut>(${c.lv})</span></h2><p>${c.intro}</p><div class=tabs>${tabs.map((t,i)=>`<button class="${G.tab==i?'cur':''}" onclick="G.tab=${i};draw()">${t}</button>`).join('')}</div>${G.msg?`<div class=msg>${G.msg}</div>`:''}${b}`}
+const rev=i=>{if(!G.rev.includes(i))G.rev.push(i);G.msg='';draw()},revAll=()=>{G.rev=C[cur].E.map((_,i)=>i);draw()},hint=i=>{G.hs.push(i);G.h++;G.sc=Math.max(0,G.sc-15);draw()},tg=j=>{G.st[j]=((G.st[j]||0)+1)%3;draw()},ac=j=>{const a=G.ac,k=a.indexOf(j);k>-1?a.splice(k,1):a.push(j);draw()};
+function pick(id){const s=G.sel,k=s.indexOf(id);if(k>-1)s.splice(k,1);else{if(s.length==5)s.shift();s.push(id)}draw()}
+function chk(){const c=C[cur],s=G.sel,f=c.K.findIndex(k=>k.p.some(p=>p.length==s.length&&p.every(x=>s.includes(x))));
+if(f>-1&&!G.found.includes(f)){G.found.push(f);G.sc+=20;G.msg='🎯 یافته‌ی درست! +۲۰ — '+c.K[f].x}else if(f>-1)G.msg='این یافته را قبلاً ثبت کرده‌ای.';else{G.sc=Math.max(0,G.sc-8);G.msg='❌ این ترکیب نتیجه‌ی روشنی نمی‌دهد. دنبال سرنخ‌هایی باش که با هم یک ادعا را رد می‌کنند یا یک مظنون را کنار می‌زنند؛ گاهی جدول یا ساعت دستگاه هم باید در ترکیب باشد. (−۸)'}G.sel=[];draw()}
+function subm(){const c=C[cur];if(same(G.ac,c.cul)){G.sc+=80;G.step=1;G.fb='';return fin()}G.sc=Math.max(0,G.sc-40);G.w++;G.msg='❌ اتهام درست نیست (−۴۰). '+G.ac.filter(j=>!c.cul.includes(j)).map(j=>`${c.S[j].n}: ${c.S[j].x}`).join(' ')+(G.ac.some(j=>c.cul.includes(j))?' (دست‌کم یکی از انتخاب‌هایت درست است.)':'');G.ac=[];draw()}
+function bp(k){const a=G.bs,i=a.indexOf(k);i>-1?a.splice(i,1):a.push(k);fin()}
+function sendB(){const c=C[cur],inn=c.S.map((_,j)=>j).filter(j=>!c.cul.includes(j)),cv=new Set(G.bs.flatMap(k=>c.K[k].cl).filter(j=>inn.includes(j))),irr=G.bs.filter(k=>!c.K[k].cl.length&&!c.K[k].ct.length).length,pt=Math.max(0,Math.round(40*cv.size/inn.length)-8*irr),mis=inn.filter(j=>!cv.has(j));
+G.sc+=pt;G.bd=1;G.fb=`پوشش پرونده: ${fa(cv.size)} از ${fa(inn.length)} بی‌گناه مستند شدند (+${fa(pt)}).`+(mis.length?` برای ${mis.map(j=>c.S[j].n).join('، ')} سند ارائه نشد.`:' دادستان پرونده را کامل می‌داند.')+(irr?` ${fa(irr)} یافته‌ی بی‌ربط حذف شد (−${fa(8*irr)}).`:'');fin()}
+function fin(){const c=C[cur];let h=`<div class=top><span></span><span class=sc>امتیاز: ${fa(G.sc)}</span></div><h2>${c.em} ${c.name}</h2>`;
+if(G.step==1){app.innerHTML=h+`<div class=msg>✅ متهم(ها) درست بود! (+۸۰)</div><div class=card><h3>📁 تنظیم پرونده برای دادستان</h3><p class=mut>یافته‌هایی را انتخاب کن که هر بی‌گناه را به‌طور مستند کنار می‌زنند. یافته‌ی بی‌ربط امتیاز منفی دارد.</p>${G.found.length?G.found.map(k=>`<div class="it ${G.bs.includes(k)?'on':''}" onclick="bp(${k})">${c.K[k].x}</div>`).join(''):'<p>یافته‌ای ثبت نکرده‌ای.</p>'}</div>${G.bd?`<div class=msg>${G.fb}</div><button onclick="G.step=2;G.bd=0;G.ans=null;fin()">ادامه</button>`:'<button onclick="sendB()">ارسال به دادستان</button>'}`;return}
+if(G.step==2){const q=c.B;app.innerHTML=h+(G.ans!=null?`<div class=msg>${G.fb}</div>`:'')+`<div class=card><h3>🧠 بازبینی گزارش همکار</h3><p>${q.q}</p>${q.o.map((o,i)=>`<button class=ghost style="display:block;width:100%" ${G.ans!=null?'disabled':''} onclick="ans(${i})">${o}</button>`).join('')}</div>${G.ans!=null?'<button onclick="G.step=3;fin()">ادامه</button>':''}`;return}
+const f=Math.round(G.sc*c.m),mx=Math.round((100+20*c.K.length+150)*c.m),st=f>=mx*.8?3:f>=mx*.55?2:1;if(!P[c.id]||P[c.id].s<f){P[c.id]={s:f,st};sv()}
+app.innerHTML=h+`<div class=card><h3>🏆 پرونده بسته شد</h3><p>${'⭐'.repeat(st)}</p><p>امتیاز نهایی: <b>${fa(f)}</b> (ضریب سطح ×${fa(c.m.toFixed(2))})</p><p><b>جمع‌بندی:</b> ${c.why}</p><p class=mut>راهنمایی: ${fa(G.h)} · اتهام نادرست: ${fa(G.w)} · یافته: ${fa(G.found.length)}/${fa(c.K.length)}</p></div><button onclick="home()">بازگشت به پرونده‌ها</button>`}
+function ans(i){const q=C[cur].B,ok=i==q.a;G.ans=i;if(ok)G.sc+=30;G.fb=(ok?'✅ درست! (+۳۰) ':'❌ نه. ')+q.x;fin()}
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+home();
+</script></body></html>
